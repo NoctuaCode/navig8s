@@ -2,9 +2,11 @@ package ui
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/NoctuaCode/navig8s/src/config"
+	"github.com/NoctuaCode/navig8s/src/internal/service"
 	"github.com/NoctuaCode/navig8s/src/internal/utils"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -31,8 +33,24 @@ type Model struct {
 }
 
 func InitialModel() Model {
+	var currentKubeContext int
+	kubeContexts, err := service.ListContextNames()
+	if err != nil {
+		fmt.Printf("Enable to retrieve context names: %v", err)
+		os.Exit(1)
+	}
+	contextContents := make([]string, len(kubeContexts))
+
+	for i, kubeContext := range kubeContexts {
+		contextContents = append(contextContents, kubeContext.Name)
+		if kubeContext.IsCurrent {
+			currentKubeContext = i
+		}
+	}
+
 	return Model{
-		ContextContents:   []string{"Bureau", "Online"},
+		ContextContents:   contextContents,
+		ContextCursor:     currentKubeContext,
 		NamespaceContents: []string{},
 		ResourceContents:  []string{},
 	}
