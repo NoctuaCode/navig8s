@@ -48,10 +48,16 @@ func InitialModel() Model {
 		}
 	}
 
+	contextNamespaces, err := service.ListNamespaces()
+	if err != nil {
+		fmt.Printf("Enable to retrieve namespace names: %v", err)
+		os.Exit(1)
+	}
+
 	return Model{
 		ContextContents:   contextContents,
 		ContextCursor:     currentKubeContext,
-		NamespaceContents: []string{},
+		NamespaceContents: contextNamespaces,
 		ResourceContents:  []string{},
 	}
 }
